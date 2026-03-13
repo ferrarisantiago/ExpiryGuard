@@ -1,9 +1,9 @@
 import { useAuth } from '../auth/AuthContext'
 
 const dashboardStats = [
-  { label: 'Protected routes', value: '7', caption: 'Login plus six authenticated app sections are now wired.' },
+  { label: 'Protected routes', value: '7', caption: 'Login plus six authenticated app sections are wired into the shell.' },
   { label: 'Seeded roles', value: '3', caption: 'Admin, InventoryManager, and Viewer demo accounts are ready.' },
-  { label: 'Phase', value: '1', caption: 'Business workflows intentionally remain placeholder-only for now.' },
+  { label: 'Phase', value: '2', caption: 'Products, suppliers, and batches now support real CRUD workflows.' },
 ]
 
 export function DashboardPage() {
@@ -13,27 +13,27 @@ export function DashboardPage() {
     <>
       <header className="topbar">
         <div>
-          <span className="eyebrow">Phase 1 dashboard</span>
+          <span className="eyebrow">Phase 2 dashboard</span>
           <h2 className="page-title">Welcome back, {user?.displayName.split(' ')[0]}.</h2>
           <p className="page-copy">
-            The foundation is in place: JWT authentication, role-aware navigation, protected routes, and
-            placeholder workspace sections ready for business logic in the next phase.
+            ExpiryGuard now combines the Phase 1 auth foundation with live inventory CRUD for products,
+            suppliers, and batches, all gated by role-aware permissions.
           </p>
         </div>
 
         <div className="status-chip">
           <span className="status-dot" aria-hidden="true" />
-          Auth foundation active
+          Inventory workflows live
         </div>
       </header>
 
       <section className="panel-grid">
         <article className="surface hero-panel">
           <span className="eyebrow">Current scope</span>
-          <h3>Authentication and application structure are ready for feature work.</h3>
+          <h3>Inventory setup and traceability are now active inside the secured workspace.</h3>
           <p className="page-copy">
-            Use the left navigation to confirm role-based access. Viewer accounts can open read-only areas,
-            while Admin and InventoryManager accounts can reach management sections.
+            Admin users can manage everything, InventoryManager users can maintain products and batches, and
+            Viewer users can inspect the same data in read-only mode.
           </p>
 
           <div className="hero-actions">
@@ -44,9 +44,9 @@ export function DashboardPage() {
         </article>
 
         <aside className="surface stat-panel">
-          <span className="eyebrow">Next phase</span>
-          <h3>Where we can go from here</h3>
-          <p className="muted">Product setup, batch intake, expiry alerts, and reporting can now layer onto this shell.</p>
+          <span className="eyebrow">What is ready</span>
+          <h3>Operational inventory data now has a home.</h3>
+          <p className="muted">Search, validation, soft delete, and responsive management views are in place for the Phase 2 entities.</p>
         </aside>
 
         <div className="stats-grid">

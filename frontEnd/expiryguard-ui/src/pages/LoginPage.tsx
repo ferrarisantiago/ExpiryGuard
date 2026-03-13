@@ -51,17 +51,17 @@ export function LoginPage() {
       <section className="auth-card">
         <div className="auth-intro">
           <div className="brand-mark">EG</div>
-          <span className="eyebrow">ExpiryGuard Phase 1</span>
-          <h1>Start with a secure, role-aware foundation.</h1>
+          <span className="eyebrow">ExpiryGuard Phase 2</span>
+          <h1>Work inside a secure, role-aware inventory workspace.</h1>
           <p>
-            This first phase focuses only on identity, access, and application structure, so later inventory
-            features can land on stable ground.
+            Authentication remains the foundation, and now products, suppliers, and batches are available on top
+            of it with role-aware access.
           </p>
 
           <ul className="auth-feature-list">
             <li>JWT authentication backed by ASP.NET Core Web API.</li>
             <li>SQL Server persistence through Entity Framework Core.</li>
-            <li>Admin, InventoryManager, and Viewer roles with protected React routes.</li>
+            <li>CRUD workflows for products, suppliers, and batches with role-based permissions.</li>
           </ul>
         </div>
 

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "SNNQhzEsLl4=",
+  "dgSpecHash": "SAxy9hIbBkc=",
   "success": true,
-  "projectFilePath": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.API\\ExpiryGuard.Api.csproj",
+  "projectFilePath": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.Api\\ExpiryGuard.Api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\ferra\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",
     "C:\\Users\\ferra\\.nuget\\packages\\azure.identity\\1.11.4\\azure.identity.1.11.4.nupkg.sha512",

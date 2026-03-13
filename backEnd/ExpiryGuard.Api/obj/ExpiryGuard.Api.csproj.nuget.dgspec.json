@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.API\\ExpiryGuard.Api.csproj": {}
+    "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.Api\\ExpiryGuard.Api.csproj": {}
   },
   "projects": {
-    "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.API\\ExpiryGuard.Api.csproj": {
+    "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.Api\\ExpiryGuard.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.API\\ExpiryGuard.Api.csproj",
+        "projectUniqueName": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.Api\\ExpiryGuard.Api.csproj",
         "projectName": "ExpiryGuard.Api",
-        "projectPath": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.API\\ExpiryGuard.Api.csproj",
+        "projectPath": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.Api\\ExpiryGuard.Api.csproj",
         "packagesPath": "C:\\Users\\ferra\\.nuget\\packages\\",
-        "outputPath": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.API\\obj\\",
+        "outputPath": "C:\\ExpiryGuard\\backEnd\\ExpiryGuard.Api\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

@@ -6,6 +6,9 @@ namespace ExpiryGuard.Api.Data;
 public sealed class ExpiryGuardDbContext(DbContextOptions<ExpiryGuardDbContext> options) : DbContext(options)
 {
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Batch> Batches => Set<Batch>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,5 +39,78 @@ public sealed class ExpiryGuardDbContext(DbContextOptions<ExpiryGuardDbContext> 
         users.Property(x => x.PasswordSalt)
             .IsRequired()
             .HasMaxLength(256);
+
+        var suppliers = modelBuilder.Entity<Supplier>();
+
+        suppliers.ToTable("Suppliers");
+        suppliers.HasKey(x => x.Id);
+        suppliers.HasQueryFilter(x => !x.IsDeleted);
+
+        suppliers.Property(x => x.Name)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        suppliers.Property(x => x.ContactName)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        suppliers.Property(x => x.Email)
+            .IsRequired()
+            .HasMaxLength(256);
+
+        suppliers.Property(x => x.Phone)
+            .IsRequired()
+            .HasMaxLength(64);
+
+        var products = modelBuilder.Entity<Product>();
+
+        products.ToTable("Products", tableBuilder =>
+        {
+            tableBuilder.HasCheckConstraint("CK_Products_UnitPrice_NonNegative", "[UnitPrice] >= 0");
+            tableBuilder.HasCheckConstraint("CK_Products_ShelfLifeDays_Positive", "[ShelfLifeDays] > 0");
+        });
+        products.HasKey(x => x.Id);
+        products.HasQueryFilter(x => !x.IsDeleted);
+        products.HasIndex(x => x.SupplierId);
+
+        products.Property(x => x.Name)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        products.Property(x => x.Category)
+            .IsRequired()
+            .HasMaxLength(120);
+
+        products.Property(x => x.UnitPrice)
+            .HasPrecision(18, 2);
+
+        products.HasOne(x => x.Supplier)
+            .WithMany(x => x.Products)
+            .HasForeignKey(x => x.SupplierId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        var batches = modelBuilder.Entity<Batch>();
+
+        batches.ToTable("Batches", tableBuilder =>
+        {
+            tableBuilder.HasCheckConstraint("CK_Batches_Quantity_NonNegative", "[Quantity] >= 0");
+            tableBuilder.HasCheckConstraint("CK_Batches_UnitCost_NonNegative", "[UnitCost] >= 0");
+            tableBuilder.HasCheckConstraint("CK_Batches_Expiration_After_Manufacture", "[ExpirationDate] > [ManufactureDate]");
+        });
+        batches.HasKey(x => x.Id);
+        batches.HasQueryFilter(x => !x.IsDeleted);
+        batches.HasIndex(x => x.ProductId);
+
+        batches.Property(x => x.BatchNumber)
+            .IsRequired()
+            .HasMaxLength(80);
+
+        batches.Property(x => x.UnitCost)
+            .HasPrecision(18, 2);
+
+        batches.HasOne(x => x.Product)
+            .WithMany(x => x.Batches)
+            .HasForeignKey(x => x.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

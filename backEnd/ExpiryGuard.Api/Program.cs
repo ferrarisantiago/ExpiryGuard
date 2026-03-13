@@ -38,6 +38,7 @@ builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<InMemoryDemoUserStore>();
 builder.Services.AddScoped<IAuthUserStore, ResilientAuthUserStore>();
+builder.Services.AddScoped<InventorySchemaBootstrapper>();
 builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<AuthBootstrapper>();
 
@@ -56,6 +57,7 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

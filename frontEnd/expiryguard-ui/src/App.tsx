@@ -4,13 +4,13 @@ import { useAuth } from './auth/AuthContext'
 import { GuestRoute } from './components/GuestRoute'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AppShell } from './layout/AppShell'
+import { BatchesPage } from './pages/BatchesPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
-import type { UserRole } from './types/auth'
-
-const managerRoles: UserRole[] = ['Admin', 'InventoryManager']
+import { ProductsPage } from './pages/ProductsPage'
+import { SuppliersPage } from './pages/SuppliersPage'
 
 function App() {
   const { user } = useAuth()
@@ -34,42 +34,9 @@ function App() {
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route
-          path="products"
-          element={
-            <ProtectedRoute allowedRoles={managerRoles}>
-              <PlaceholderPage
-                title="Products"
-                eyebrow="Inventory foundation"
-                description="Product catalog workflows are intentionally deferred. This page is here so navigation, authorization, and layout can settle first."
-              />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="suppliers"
-          element={
-            <ProtectedRoute allowedRoles={managerRoles}>
-              <PlaceholderPage
-                title="Suppliers"
-                eyebrow="Partner records"
-                description="Supplier management will arrive after the auth foundation. For Phase 1, this route confirms role-based navigation is working."
-              />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="batches"
-          element={
-            <ProtectedRoute allowedRoles={managerRoles}>
-              <PlaceholderPage
-                title="Batches"
-                eyebrow="Traceability"
-                description="Batch and expiry tracking logic is not implemented yet. The page exists now so the app structure is ready for the next phase."
-              />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="products" element={<ProductsPage />} />
+        <Route path="suppliers" element={<SuppliersPage />} />
+        <Route path="batches" element={<BatchesPage />} />
         <Route
           path="alerts"
           element={

@@ -6,6 +6,7 @@ namespace ExpiryGuard.Api.Data;
 public sealed class AuthBootstrapper(
     AuthStoreState storeState,
     ExpiryGuardDbContext dbContext,
+    InventorySchemaBootstrapper inventorySchemaBootstrapper,
     DbSeeder dbSeeder,
     InMemoryDemoUserStore inMemoryDemoUserStore,
     ILogger<AuthBootstrapper> logger)
@@ -15,6 +16,7 @@ public sealed class AuthBootstrapper(
         try
         {
             await dbContext.Database.EnsureCreatedAsync(cancellationToken);
+            await inventorySchemaBootstrapper.EnsureSchemaAsync(cancellationToken);
             await dbSeeder.SeedAsync(cancellationToken);
 
             storeState.DatabaseAvailable = true;

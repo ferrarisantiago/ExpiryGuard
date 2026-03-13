@@ -11,9 +11,9 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { to: '/', label: 'Dashboard', badge: 'Core' },
-  { to: '/products', label: 'Products', badge: 'Mgr', roles: ['Admin', 'InventoryManager'] },
-  { to: '/suppliers', label: 'Suppliers', badge: 'Mgr', roles: ['Admin', 'InventoryManager'] },
-  { to: '/batches', label: 'Batches', badge: 'Mgr', roles: ['Admin', 'InventoryManager'] },
+  { to: '/products', label: 'Products', badge: 'Live' },
+  { to: '/suppliers', label: 'Suppliers', badge: 'Live' },
+  { to: '/batches', label: 'Batches', badge: 'Live' },
   { to: '/alerts', label: 'Alerts', badge: 'Live' },
   { to: '/reports', label: 'Reports', badge: 'View' },
 ]
@@ -35,7 +35,7 @@ export function AppShell() {
         <div className="brand">
           <div className="brand-mark">EG</div>
           <h1>ExpiryGuard</h1>
-          <p>Authentication-first inventory workspace for expiry tracking, alerting, and reporting.</p>
+          <p>Role-aware inventory workspace for product setup, batch traceability, alerts, and reporting.</p>
         </div>
 
         <section className="user-card" aria-label="Current signed in user">
