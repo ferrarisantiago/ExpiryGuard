@@ -730,6 +730,79 @@
   gap: 12px;
 }
 
+.alerts-summary-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.alert-stat.normal {
+  background: linear-gradient(180deg, rgba(244, 240, 233, 0.96), rgba(255, 255, 255, 0.96));
+}
+
+.alert-stat.warning {
+  background: linear-gradient(180deg, rgba(255, 236, 198, 0.96), rgba(255, 251, 242, 0.96));
+}
+
+.alert-stat.critical {
+  background: linear-gradient(180deg, rgba(255, 215, 188, 0.96), rgba(255, 247, 242, 0.96));
+}
+
+.alert-stat.expired {
+  background: linear-gradient(180deg, rgba(255, 203, 203, 0.96), rgba(255, 244, 244, 0.96));
+}
+
+.alerts-table-panel {
+  grid-column: span 12;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-button.active {
+  background: linear-gradient(135deg, #f0be73 0%, #dc824b 100%);
+  border-color: transparent;
+  color: #24160f;
+  box-shadow: 0 14px 28px rgba(201, 128, 66, 0.2);
+}
+
+.alert-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.alert-badge.normal {
+  background: rgba(110, 119, 127, 0.14);
+  color: #55606a;
+}
+
+.alert-badge.warning {
+  background: rgba(234, 165, 39, 0.16);
+  color: #9a5d00;
+}
+
+.alert-badge.critical {
+  background: rgba(230, 91, 39, 0.16);
+  color: #a23c18;
+}
+
+.alert-badge.expired {
+  background: rgba(186, 45, 45, 0.16);
+  color: #942626;
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -765,6 +838,10 @@
     grid-template-columns: 1fr;
   }
 
+  .alerts-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .stats-grid {
     grid-template-columns: 1fr;
   }
@@ -786,7 +863,8 @@
 
   .surface-header,
   .table-toolbar,
-  .helper-row {
+  .helper-row,
+  .filter-row {
     flex-direction: column;
     align-items: stretch;
   }
@@ -853,5 +931,9 @@
 
   .row-actions {
     justify-content: flex-start;
+  }
+
+  .alerts-summary-grid {
+    grid-template-columns: 1fr;
   }
 }

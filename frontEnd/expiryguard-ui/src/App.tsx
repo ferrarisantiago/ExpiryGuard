@@ -4,13 +4,14 @@ import { useAuth } from './auth/AuthContext'
 import { GuestRoute } from './components/GuestRoute'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AppShell } from './layout/AppShell'
+import { AlertsPage } from './pages/AlertsPage'
 import { BatchesPage } from './pages/BatchesPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { SuppliersPage } from './pages/SuppliersPage'
+import { PlaceholderPage } from './pages/PlaceholderPage'
 
 function App() {
   const { user } = useAuth()
@@ -37,16 +38,7 @@ function App() {
         <Route path="products" element={<ProductsPage />} />
         <Route path="suppliers" element={<SuppliersPage />} />
         <Route path="batches" element={<BatchesPage />} />
-        <Route
-          path="alerts"
-          element={
-            <PlaceholderPage
-              title="Alerts"
-              eyebrow="Monitoring"
-              description="Alert rules, thresholds, and notifications are still pending. This placeholder confirms authenticated users can reach the monitoring area."
-            />
-          }
-        />
+        <Route path="alerts" element={<AlertsPage />} />
         <Route
           path="reports"
           element={

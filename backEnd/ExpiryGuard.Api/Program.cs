@@ -2,6 +2,7 @@ using System.IO;
 using System.Text;
 using ExpiryGuard.Api.Auth;
 using ExpiryGuard.Api.Data;
+using ExpiryGuard.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,7 @@ builder.Services.AddScoped<IAuthUserStore, ResilientAuthUserStore>();
 builder.Services.AddScoped<InventorySchemaBootstrapper>();
 builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<AuthBootstrapper>();
+builder.Services.AddScoped<BatchAlertService>();
 
 builder.Services.AddCors(options =>
 {

@@ -56,3 +56,29 @@ export type BatchPayload = {
   quantity: number
   unitCost: number
 }
+
+export type AlertType = 'Normal' | 'Warning' | 'Critical' | 'Expired'
+
+export type InventoryAlert = {
+  id: string
+  batchId: string
+  alertType: AlertType
+  createdAt: string
+  product: string
+  batchNumber: string
+  expirationDate: string
+  daysRemaining: number
+  quantity: number
+  valueAtRisk: number
+}
+
+export type AlertSummary = {
+  totalCount: number
+  normalCount: number
+  warningCount: number
+  criticalCount: number
+  expiredCount: number
+  totalValueAtRisk: number
+  expiringSoonValueAtRisk: number
+  expiredValueAtRisk: number
+}

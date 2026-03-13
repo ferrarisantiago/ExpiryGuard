@@ -1,4 +1,6 @@
 import type {
+  AlertSummary,
+  InventoryAlert,
   Batch,
   BatchPayload,
   Product,
@@ -162,4 +164,20 @@ export function deleteBatch(token: string, batchId: string) {
     token,
     method: 'DELETE',
   })
+}
+
+export function listAlerts(token: string) {
+  return requestJson<InventoryAlert[]>('/api/alerts', { token })
+}
+
+export function listExpiringSoonAlerts(token: string) {
+  return requestJson<InventoryAlert[]>('/api/alerts/expiring-soon', { token })
+}
+
+export function listExpiredAlerts(token: string) {
+  return requestJson<InventoryAlert[]>('/api/alerts/expired', { token })
+}
+
+export function getAlertSummary(token: string) {
+  return requestJson<AlertSummary>('/api/alerts/summary', { token })
 }
