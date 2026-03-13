@@ -1,0 +1,6 @@
+@ExpiryGuard.Api_HostAddress = http://localhost:5019
+
+GET {{ExpiryGuard.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
