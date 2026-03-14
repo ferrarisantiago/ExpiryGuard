@@ -19,8 +19,8 @@ public sealed class DashboardReportService(ExpiryGuardDbContext dbContext)
         var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
         var atRiskEndDate = today.AddDays(30);
 
-        var productCountTask = dbContext.Products.CountAsync(cancellationToken);
-        var supplierCountTask = dbContext.Suppliers.CountAsync(cancellationToken);
+        var totalProducts = await dbContext.Products.CountAsync(cancellationToken);
+        var totalSuppliers = await dbContext.Suppliers.CountAsync(cancellationToken);
 
         var batchSnapshot = await dbContext.Batches
             .AsNoTracking()
@@ -33,8 +33,6 @@ public sealed class DashboardReportService(ExpiryGuardDbContext dbContext)
                 x.Quantity,
                 x.UnitCost))
             .ToListAsync(cancellationToken);
-
-        await Task.WhenAll(productCountTask, supplierCountTask);
 
         var expiringIn30Days = batchSnapshot.Count(x => x.ExpirationDate >= today && x.ExpirationDate <= atRiskEndDate);
         var expiringIn7Days = batchSnapshot.Count(x => x.ExpirationDate >= today && x.ExpirationDate <= today.AddDays(7));
@@ -50,8 +48,8 @@ public sealed class DashboardReportService(ExpiryGuardDbContext dbContext)
             expiringIn7Days,
             expiredBatches,
             totalStockValueAtRisk,
-            productCountTask.Result,
-            supplierCountTask.Result,
+            totalProducts,
+            totalSuppliers,
             monthlyTrend);
     }
 

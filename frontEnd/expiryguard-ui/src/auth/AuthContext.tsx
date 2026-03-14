@@ -16,6 +16,20 @@ const sessionStorageKey = 'expiryguard.auth.session'
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
+function isSessionActive(session: AuthSession | null) {
+  if (!session?.accessToken) {
+    return false
+  }
+
+  const expiresAt = Date.parse(session.expiresAtUtc)
+
+  if (Number.isNaN(expiresAt)) {
+    return false
+  }
+
+  return expiresAt > Date.now()
+}
+
 function readSession(): AuthSession | null {
   const value = window.localStorage.getItem(sessionStorageKey)
 
@@ -25,7 +39,13 @@ function readSession(): AuthSession | null {
 
   try {
     const parsed = JSON.parse(value) as AuthSession
-    return parsed.accessToken ? parsed : null
+
+    if (!isSessionActive(parsed)) {
+      window.localStorage.removeItem(sessionStorageKey)
+      return null
+    }
+
+    return parsed
   } catch {
     window.localStorage.removeItem(sessionStorageKey)
     return null
@@ -41,6 +61,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(false)
   }, [])
 
+  useEffect(() => {
+    if (!session) {
+      return
+    }
+
+    const expiresAt = Date.parse(session.expiresAtUtc)
+
+    if (Number.isNaN(expiresAt)) {
+      window.localStorage.removeItem(sessionStorageKey)
+      setSession(null)
+      return
+    }
+
+    const timeoutMs = expiresAt - Date.now()
+
+    if (timeoutMs <= 0) {
+      window.localStorage.removeItem(sessionStorageKey)
+      setSession(null)
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      window.localStorage.removeItem(sessionStorageKey)
+      setSession(null)
+    }, timeoutMs)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [session])
+
   async function login(payload: LoginRequest) {
     const nextSession = await loginRequest(payload)
     window.localStorage.setItem(sessionStorageKey, JSON.stringify(nextSession))
@@ -53,7 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const value: AuthContextValue = {
-    isAuthenticated: Boolean(session?.accessToken),
+    isAuthenticated: isSessionActive(session),
     isLoading,
     session,
     token: session?.accessToken ?? null,
