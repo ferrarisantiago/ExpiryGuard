@@ -874,6 +874,21 @@
   white-space: nowrap;
 }
 
+.reports-tabs-panel {
+  grid-column: span 4;
+}
+
+.reports-filters-panel,
+.reports-table-panel {
+  grid-column: span 12;
+}
+
+.reports-filters-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .alerts-summary-grid {
   display: grid;
   gap: 20px;
@@ -979,7 +994,10 @@
   .dashboard-kpi-grid,
   .category-chart-panel,
   .trend-chart-panel,
-  .risk-chart-panel {
+  .risk-chart-panel,
+  .reports-tabs-panel,
+  .reports-filters-panel,
+  .reports-table-panel {
     grid-column: span 12;
   }
 
@@ -988,6 +1006,10 @@
   }
 
   .dashboard-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reports-filters-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1030,6 +1052,10 @@
   }
 
   .dashboard-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-filters-grid {
     grid-template-columns: 1fr;
   }
 

@@ -10,8 +10,8 @@ import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProductsPage } from './pages/ProductsPage'
+import { ReportsPage } from './pages/ReportsPage'
 import { SuppliersPage } from './pages/SuppliersPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 
 function App() {
   const { user } = useAuth()
@@ -39,16 +39,7 @@ function App() {
         <Route path="suppliers" element={<SuppliersPage />} />
         <Route path="batches" element={<BatchesPage />} />
         <Route path="alerts" element={<AlertsPage />} />
-        <Route
-          path="reports"
-          element={
-            <PlaceholderPage
-              title="Reports"
-              eyebrow="Insights"
-              description="Reporting datasets and export workflows are intentionally out of scope for Phase 1, but the route and layout are already in place."
-            />
-          }
-        />
+        <Route path="reports" element={<ReportsPage />} />
       </Route>
       <Route
         path="/403"
