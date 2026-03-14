@@ -1,10 +1,8 @@
 using ExpiryGuard.Api.Auth;
 using ExpiryGuard.Api.Contracts.Alerts;
-using ExpiryGuard.Api.Data;
 using ExpiryGuard.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ExpiryGuard.Api.Controllers;
 
@@ -12,7 +10,6 @@ namespace ExpiryGuard.Api.Controllers;
 [Route("api/[controller]")]
 [Authorize]
 public sealed class AlertsController(
-    ExpiryGuardDbContext dbContext,
     AuthStoreState storeState,
     BatchAlertService batchAlertService) : ControllerBase
 {
@@ -77,18 +74,7 @@ public sealed class AlertsController(
 
     private async Task<List<AlertResponse>> LoadAlertsAsync(CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
-
-        var batches = await dbContext.Batches
-            .AsNoTracking()
-            .Include(x => x.Product)
-            .OrderBy(x => x.ExpirationDate)
-            .ThenBy(x => x.BatchNumber)
-            .ToListAsync(cancellationToken);
-
-        return batches
-            .Select(x => batchAlertService.CreateAlert(x, x.Product.Name, today))
-            .ToList();
+        return await batchAlertService.LoadAlertsAsync(cancellationToken);
     }
 
     private ObjectResult? EnsureDatabaseAvailable()

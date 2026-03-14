@@ -46,6 +46,7 @@ builder.Services.AddScoped<BatchAlertService>();
 builder.Services.AddScoped<DashboardReportService>();
 builder.Services.AddScoped<AdvancedReportService>();
 builder.Services.AddScoped<CsvExportService>();
+builder.Services.AddHostedService<ExpirationAlertRefreshHostedService>();
 
 builder.Services.AddCors(options =>
 {

@@ -67,6 +67,21 @@ public sealed class InventorySchemaBootstrapper(ExpiryGuardDbContext dbContext)
         END
         """,
         """
+        IF OBJECT_ID(N'[dbo].[BatchAlerts]', N'U') IS NULL
+        BEGIN
+            CREATE TABLE [dbo].[BatchAlerts]
+            (
+                [Id] UNIQUEIDENTIFIER NOT NULL,
+                [BatchId] UNIQUEIDENTIFIER NOT NULL,
+                [AlertType] NVARCHAR(32) NOT NULL,
+                [CreatedAtUtc] DATETIME2 NOT NULL CONSTRAINT [DF_BatchAlerts_CreatedAtUtc] DEFAULT SYSUTCDATETIME(),
+                [UpdatedAtUtc] DATETIME2 NOT NULL CONSTRAINT [DF_BatchAlerts_UpdatedAtUtc] DEFAULT SYSUTCDATETIME(),
+                CONSTRAINT [PK_BatchAlerts] PRIMARY KEY ([Id]),
+                CONSTRAINT [FK_BatchAlerts_Batches_BatchId] FOREIGN KEY ([BatchId]) REFERENCES [dbo].[Batches]([Id])
+            );
+        END
+        """,
+        """
         IF OBJECT_ID(N'[dbo].[StockMovements]', N'U') IS NULL
         BEGIN
             CREATE TABLE [dbo].[StockMovements]
@@ -95,6 +110,20 @@ public sealed class InventorySchemaBootstrapper(ExpiryGuardDbContext dbContext)
            AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Batches_ProductId' AND object_id = OBJECT_ID(N'[dbo].[Batches]'))
         BEGIN
             CREATE INDEX [IX_Batches_ProductId] ON [dbo].[Batches] ([ProductId]);
+        END
+        """,
+        """
+        IF OBJECT_ID(N'[dbo].[BatchAlerts]', N'U') IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_BatchAlerts_BatchId' AND object_id = OBJECT_ID(N'[dbo].[BatchAlerts]'))
+        BEGIN
+            CREATE UNIQUE INDEX [IX_BatchAlerts_BatchId] ON [dbo].[BatchAlerts] ([BatchId]);
+        END
+        """,
+        """
+        IF OBJECT_ID(N'[dbo].[BatchAlerts]', N'U') IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_BatchAlerts_UpdatedAtUtc' AND object_id = OBJECT_ID(N'[dbo].[BatchAlerts]'))
+        BEGIN
+            CREATE INDEX [IX_BatchAlerts_UpdatedAtUtc] ON [dbo].[BatchAlerts] ([UpdatedAtUtc]);
         END
         """,
         """
@@ -149,6 +178,15 @@ public sealed class InventorySchemaBootstrapper(ExpiryGuardDbContext dbContext)
         BEGIN
             ALTER TABLE [dbo].[Batches]
             ADD CONSTRAINT [CK_Batches_Expiration_After_Manufacture] CHECK ([ExpirationDate] > [ManufactureDate]);
+        END
+        """,
+        """
+        IF OBJECT_ID(N'[dbo].[BatchAlerts]', N'U') IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_BatchAlerts_AlertType_Allowed')
+        BEGIN
+            ALTER TABLE [dbo].[BatchAlerts]
+            ADD CONSTRAINT [CK_BatchAlerts_AlertType_Allowed]
+            CHECK ([AlertType] IN (N'Normal', N'Warning', N'Critical', N'Expired'));
         END
         """,
         """

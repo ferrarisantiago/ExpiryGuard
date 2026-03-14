@@ -9,6 +9,7 @@ public sealed class ExpiryGuardDbContext(DbContextOptions<ExpiryGuardDbContext> 
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Batch> Batches => Set<Batch>();
+    public DbSet<BatchAlert> BatchAlerts => Set<BatchAlert>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -112,6 +113,28 @@ public sealed class ExpiryGuardDbContext(DbContextOptions<ExpiryGuardDbContext> 
         batches.HasOne(x => x.Product)
             .WithMany(x => x.Batches)
             .HasForeignKey(x => x.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        var batchAlerts = modelBuilder.Entity<BatchAlert>();
+
+        batchAlerts.ToTable("BatchAlerts", tableBuilder =>
+        {
+            tableBuilder.HasCheckConstraint(
+                "CK_BatchAlerts_AlertType_Allowed",
+                "[AlertType] IN ('Normal', 'Warning', 'Critical', 'Expired')");
+        });
+        batchAlerts.HasKey(x => x.Id);
+        batchAlerts.HasIndex(x => x.BatchId)
+            .IsUnique();
+        batchAlerts.HasIndex(x => x.UpdatedAtUtc);
+
+        batchAlerts.Property(x => x.AlertType)
+            .IsRequired()
+            .HasMaxLength(32);
+
+        batchAlerts.HasOne(x => x.Batch)
+            .WithOne(x => x.Alert)
+            .HasForeignKey<BatchAlert>(x => x.BatchId)
             .OnDelete(DeleteBehavior.Restrict);
 
         var stockMovements = modelBuilder.Entity<StockMovement>();
