@@ -1,6 +1,6 @@
-# ExpiryGuard Phase 1
+# ExpiryGuard
 
-Phase 1 sets up the authentication-first foundation for ExpiryGuard.
+ExpiryGuard is a role-aware inventory workspace for product setup, batch traceability, alerts, reporting, and stock workflows.
 
 ## Stack
 
@@ -46,6 +46,26 @@ cd frontEnd\expiryguard-ui
 npm install
 npm run dev
 ```
+
+## Run with Docker
+
+Build and start the full stack:
+
+```powershell
+docker compose up --build
+```
+
+Services started by Compose:
+
+- `sqlserver` on `localhost:1433`
+- `api` on `http://localhost:5019`
+- `frontend` on `http://localhost:5173`
+
+Notes:
+
+- The frontend image is built with `VITE_API_BASE_URL=http://localhost:5019`.
+- The API container connects to the SQL Server container with the Compose service name `sqlserver`.
+- The first startup can take a little longer while SQL Server finishes initialization.
 
 ## Default URLs
 
