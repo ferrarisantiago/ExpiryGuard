@@ -661,6 +661,11 @@
   gap: 8px;
 }
 
+.table-cell-stack {
+  display: grid;
+  gap: 8px;
+}
+
 .button-compact {
   min-height: 38px;
   padding: 0 14px;
@@ -684,6 +689,21 @@
 .table-pill.success {
   background: rgba(104, 164, 111, 0.14);
   color: #2d6641;
+}
+
+.fifo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(240, 190, 115, 0.22);
+  color: #7a4718;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .form-grid {

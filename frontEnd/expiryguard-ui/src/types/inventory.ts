@@ -27,6 +27,22 @@ export type Product = {
   isActive: boolean
 }
 
+export type FifoRecommendationBatch = {
+  batchId: string
+  batchNumber: string
+  manufactureDate: string
+  expirationDate: string
+  quantity: number
+  rank: number
+  isUseFirst: boolean
+}
+
+export type FifoRecommendation = {
+  productId: string
+  productName: string
+  batches: FifoRecommendationBatch[]
+}
+
 export type ProductPayload = {
   name: string
   category: string

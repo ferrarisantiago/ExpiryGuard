@@ -4,6 +4,7 @@ import {
   ApiError,
   createBatch,
   deleteBatch,
+  getProductFifoRecommendation,
   listBatches,
   listProducts,
   updateBatch,
@@ -79,6 +80,7 @@ export function BatchesPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [refreshIndex, setRefreshIndex] = useState(0)
   const [deletingBatchId, setDeletingBatchId] = useState<string | null>(null)
+  const [recommendedBatchIdsByProduct, setRecommendedBatchIdsByProduct] = useState<Record<string, string | null>>({})
 
   useEffect(() => {
     if (!token) {
@@ -140,6 +142,53 @@ export function BatchesPage() {
     }
   }, [deferredSearch, refreshIndex, selectedBatchId, token])
 
+  useEffect(() => {
+    if (!token) {
+      return
+    }
+
+    const productIds = [...new Set(batches.map((batch) => batch.productId))]
+
+    if (productIds.length === 0) {
+      setRecommendedBatchIdsByProduct({})
+      return
+    }
+
+    let isCancelled = false
+
+    void Promise.allSettled(productIds.map((productId) => getProductFifoRecommendation(token, productId)))
+      .then((results) => {
+        if (isCancelled) {
+          return
+        }
+
+        const nextRecommendations: Record<string, string | null> = {}
+        let hasFailures = false
+
+        results.forEach((result, index) => {
+          const productId = productIds[index]
+
+          if (result.status === 'fulfilled') {
+            nextRecommendations[productId] = result.value.batches.find((batch) => batch.isUseFirst)?.batchId ?? null
+            return
+          }
+
+          hasFailures = true
+          nextRecommendations[productId] = null
+        })
+
+        setRecommendedBatchIdsByProduct(nextRecommendations)
+
+        if (hasFailures) {
+          setLoadError((current) => current || 'Some FIFO recommendations could not be loaded.')
+        }
+      })
+
+    return () => {
+      isCancelled = true
+    }
+  }, [batches, token])
+
   function clearEditor() {
     setSelectedBatchId(null)
     setForm({
@@ -150,6 +199,9 @@ export function BatchesPage() {
   }
 
   const availableProducts = products.filter((product) => product.isActive || product.id === form.productId)
+  const recommendedBatchIds = new Set(
+    Object.values(recommendedBatchIdsByProduct).filter((value): value is string => Boolean(value)),
+  )
 
   useEffect(() => {
     if (!selectedBatchId && availableProducts.length > 0 && !form.productId) {
@@ -360,7 +412,12 @@ export function BatchesPage() {
 
                 {batches.map((batch) => (
                   <tr key={batch.id} className={selectedBatchId === batch.id ? 'selected-row' : ''}>
-                    <td data-label="Batch">{batch.batchNumber}</td>
+                    <td data-label="Batch">
+                      <div className="table-cell-stack">
+                        <span>{batch.batchNumber}</span>
+                        {recommendedBatchIds.has(batch.id) ? <span className="fifo-badge">Use First</span> : null}
+                      </div>
+                    </td>
                     <td data-label="Product">{batch.productName}</td>
                     <td data-label="Supplier">{batch.supplierName}</td>
                     <td data-label="Manufactured">{formatDate(batch.manufactureDate)}</td>

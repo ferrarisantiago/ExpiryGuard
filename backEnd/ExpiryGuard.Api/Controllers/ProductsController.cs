@@ -83,6 +83,61 @@ public sealed class ProductsController(ExpiryGuardDbContext dbContext, AuthStore
         return product is null ? NotFound() : Ok(product);
     }
 
+    [HttpGet("{id:guid}/fifo-recommendation")]
+    public async Task<ActionResult<FifoRecommendationResponse>> GetFifoRecommendation(Guid id, CancellationToken cancellationToken)
+    {
+        var unavailable = EnsureDatabaseAvailable();
+
+        if (unavailable is not null)
+        {
+            return unavailable;
+        }
+
+        var product = await dbContext.Products
+            .AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new
+            {
+                x.Id,
+                x.Name
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        var recommendedBatches = await dbContext.Batches
+            .AsNoTracking()
+            .Where(x => x.ProductId == id && x.Quantity > 0)
+            .OrderBy(x => x.ExpirationDate)
+            .ThenBy(x => x.ManufactureDate)
+            .ThenBy(x => x.BatchNumber)
+            .Select(x => new
+            {
+                x.Id,
+                x.BatchNumber,
+                x.ManufactureDate,
+                x.ExpirationDate,
+                x.Quantity
+            })
+            .ToListAsync(cancellationToken);
+
+        var batches = recommendedBatches
+            .Select((batch, index) => new FifoRecommendationBatchResponse(
+                batch.Id,
+                batch.BatchNumber,
+                batch.ManufactureDate,
+                batch.ExpirationDate,
+                batch.Quantity,
+                index + 1,
+                index == 0))
+            .ToList();
+
+        return Ok(new FifoRecommendationResponse(product.Id, product.Name, batches));
+    }
+
     [HttpPost]
     [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.InventoryManager}")]
     public async Task<ActionResult<ProductResponse>> Create(

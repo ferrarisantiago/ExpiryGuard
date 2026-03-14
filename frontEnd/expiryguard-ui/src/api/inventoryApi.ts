@@ -3,6 +3,7 @@ import type {
   InventoryAlert,
   Batch,
   BatchPayload,
+  FifoRecommendation,
   StockAdjustmentPayload,
   StockDiscardPayload,
   StockMovement,
@@ -133,6 +134,10 @@ export function updateProduct(token: string, productId: string, payload: Product
     method: 'PUT',
     body: payload,
   })
+}
+
+export function getProductFifoRecommendation(token: string, productId: string) {
+  return requestJson<FifoRecommendation>(`/api/products/${productId}/fifo-recommendation`, { token })
 }
 
 export function deleteProduct(token: string, productId: string) {
