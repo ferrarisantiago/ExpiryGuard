@@ -67,6 +67,23 @@ public sealed class InventorySchemaBootstrapper(ExpiryGuardDbContext dbContext)
         END
         """,
         """
+        IF OBJECT_ID(N'[dbo].[StockMovements]', N'U') IS NULL
+        BEGIN
+            CREATE TABLE [dbo].[StockMovements]
+            (
+                [Id] UNIQUEIDENTIFIER NOT NULL,
+                [BatchId] UNIQUEIDENTIFIER NOT NULL,
+                [MovementType] NVARCHAR(32) NOT NULL,
+                [Quantity] INT NOT NULL,
+                [CreatedAtUtc] DATETIME2 NOT NULL CONSTRAINT [DF_StockMovements_CreatedAtUtc] DEFAULT SYSUTCDATETIME(),
+                [CreatedBy] NVARCHAR(128) NOT NULL,
+                [Notes] NVARCHAR(500) NULL,
+                CONSTRAINT [PK_StockMovements] PRIMARY KEY ([Id]),
+                CONSTRAINT [FK_StockMovements_Batches_BatchId] FOREIGN KEY ([BatchId]) REFERENCES [dbo].[Batches]([Id])
+            );
+        END
+        """,
+        """
         IF OBJECT_ID(N'[dbo].[Products]', N'U') IS NOT NULL
            AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Products_SupplierId' AND object_id = OBJECT_ID(N'[dbo].[Products]'))
         BEGIN
@@ -78,6 +95,20 @@ public sealed class InventorySchemaBootstrapper(ExpiryGuardDbContext dbContext)
            AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Batches_ProductId' AND object_id = OBJECT_ID(N'[dbo].[Batches]'))
         BEGIN
             CREATE INDEX [IX_Batches_ProductId] ON [dbo].[Batches] ([ProductId]);
+        END
+        """,
+        """
+        IF OBJECT_ID(N'[dbo].[StockMovements]', N'U') IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_StockMovements_BatchId' AND object_id = OBJECT_ID(N'[dbo].[StockMovements]'))
+        BEGIN
+            CREATE INDEX [IX_StockMovements_BatchId] ON [dbo].[StockMovements] ([BatchId]);
+        END
+        """,
+        """
+        IF OBJECT_ID(N'[dbo].[StockMovements]', N'U') IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_StockMovements_CreatedAtUtc' AND object_id = OBJECT_ID(N'[dbo].[StockMovements]'))
+        BEGIN
+            CREATE INDEX [IX_StockMovements_CreatedAtUtc] ON [dbo].[StockMovements] ([CreatedAtUtc]);
         END
         """,
         """
@@ -118,6 +149,23 @@ public sealed class InventorySchemaBootstrapper(ExpiryGuardDbContext dbContext)
         BEGIN
             ALTER TABLE [dbo].[Batches]
             ADD CONSTRAINT [CK_Batches_Expiration_After_Manufacture] CHECK ([ExpirationDate] > [ManufactureDate]);
+        END
+        """,
+        """
+        IF OBJECT_ID(N'[dbo].[StockMovements]', N'U') IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_StockMovements_Quantity_NonZero')
+        BEGIN
+            ALTER TABLE [dbo].[StockMovements]
+            ADD CONSTRAINT [CK_StockMovements_Quantity_NonZero] CHECK ([Quantity] <> 0);
+        END
+        """,
+        """
+        IF OBJECT_ID(N'[dbo].[StockMovements]', N'U') IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_StockMovements_MovementType_Allowed')
+        BEGIN
+            ALTER TABLE [dbo].[StockMovements]
+            ADD CONSTRAINT [CK_StockMovements_MovementType_Allowed]
+            CHECK ([MovementType] IN (N'Received', N'ManualAdjustment', N'Discarded', N'Consumed'));
         END
         """
     ];

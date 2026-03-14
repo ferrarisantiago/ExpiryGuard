@@ -5,6 +5,7 @@ import { GuestRoute } from './components/GuestRoute'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AppShell } from './layout/AppShell'
 import { AlertsPage } from './pages/AlertsPage'
+import { BatchHistoryPage } from './pages/BatchHistoryPage'
 import { BatchesPage } from './pages/BatchesPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
@@ -37,6 +38,7 @@ function App() {
         <Route index element={<DashboardPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="suppliers" element={<SuppliersPage />} />
+        <Route path="batches/:batchId/history" element={<BatchHistoryPage />} />
         <Route path="batches" element={<BatchesPage />} />
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="reports" element={<ReportsPage />} />

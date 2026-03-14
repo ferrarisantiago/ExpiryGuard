@@ -435,6 +435,7 @@
 
 .field input,
 .field select,
+.field textarea,
 .search-field input {
   width: 100%;
   padding: 14px 16px;
@@ -450,10 +451,16 @@
 
 .field input:focus,
 .field select:focus,
+.field textarea:focus,
 .search-field input:focus {
   outline: none;
   border-color: rgba(220, 130, 75, 0.56);
   box-shadow: 0 0 0 4px rgba(220, 130, 75, 0.12);
+}
+
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
 }
 
 .helper-row {
@@ -732,6 +739,65 @@
 .read-only-card {
   display: grid;
   gap: 12px;
+}
+
+.history-summary-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.history-stat-value {
+  font-size: clamp(1.5rem, 2vw, 2.2rem);
+}
+
+.history-sidebar-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.movement-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 122px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.movement-badge.received {
+  background: rgba(104, 164, 111, 0.14);
+  color: #2d6641;
+}
+
+.movement-badge.manual-adjustment {
+  background: rgba(234, 165, 39, 0.16);
+  color: #9a5d00;
+}
+
+.movement-badge.discarded,
+.movement-badge.consumed {
+  background: rgba(186, 45, 45, 0.16);
+  color: #942626;
+}
+
+.movement-value {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.movement-value.positive {
+  color: #2d6641;
+}
+
+.movement-value.negative {
+  color: #942626;
 }
 
 .dashboard-note-panel {
@@ -1017,6 +1083,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .history-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .stats-grid {
     grid-template-columns: 1fr;
   }
@@ -1125,6 +1195,10 @@
   }
 
   .alerts-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .history-summary-grid {
     grid-template-columns: 1fr;
   }
 }

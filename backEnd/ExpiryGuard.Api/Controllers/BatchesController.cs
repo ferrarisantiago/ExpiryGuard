@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ExpiryGuard.Api.Auth;
 using ExpiryGuard.Api.Contracts.Batches;
 using ExpiryGuard.Api.Data;
@@ -88,6 +89,41 @@ public sealed class BatchesController(ExpiryGuardDbContext dbContext, AuthStoreS
         return batch is null ? NotFound() : Ok(batch);
     }
 
+    [HttpGet("{id:guid}/movements")]
+    public async Task<ActionResult<IReadOnlyList<StockMovementResponse>>> GetMovements(Guid id, CancellationToken cancellationToken)
+    {
+        var unavailable = EnsureDatabaseAvailable();
+
+        if (unavailable is not null)
+        {
+            return unavailable;
+        }
+
+        var batchExists = await dbContext.Batches.AnyAsync(x => x.Id == id, cancellationToken);
+
+        if (!batchExists)
+        {
+            return NotFound();
+        }
+
+        var movements = await dbContext.StockMovements
+            .AsNoTracking()
+            .Where(x => x.BatchId == id)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .ThenByDescending(x => x.Id)
+            .Select(x => new StockMovementResponse(
+                x.Id,
+                x.BatchId,
+                x.MovementType,
+                x.Quantity,
+                x.CreatedAtUtc,
+                x.CreatedBy,
+                x.Notes))
+            .ToListAsync(cancellationToken);
+
+        return Ok(movements);
+    }
+
     [HttpPost]
     [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.InventoryManager}")]
     public async Task<ActionResult<BatchResponse>> Create(
@@ -131,6 +167,16 @@ public sealed class BatchesController(ExpiryGuardDbContext dbContext, AuthStoreS
         };
 
         dbContext.Batches.Add(batch);
+        if (batch.Quantity > 0)
+        {
+            dbContext.StockMovements.Add(CreateMovement(
+                batch.Id,
+                StockMovementTypes.Received,
+                batch.Quantity,
+                GetActorName(),
+                "Initial stock received when the batch was created."));
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return CreatedAtAction(nameof(GetById), new { id = batch.Id }, MapBatch(batch, product.Name, product.Supplier.Name));
@@ -172,6 +218,7 @@ public sealed class BatchesController(ExpiryGuardDbContext dbContext, AuthStoreS
             return InvalidSelection(nameof(request.ProductId), "Only active products can receive new batches.");
         }
 
+        var previousQuantity = batch.Quantity;
         batch.ProductId = request.ProductId;
         batch.BatchNumber = request.BatchNumber.Trim();
         batch.ManufactureDate = request.ManufactureDate;
@@ -180,9 +227,116 @@ public sealed class BatchesController(ExpiryGuardDbContext dbContext, AuthStoreS
         batch.UnitCost = decimal.Round(request.UnitCost, 2, MidpointRounding.AwayFromZero);
         batch.UpdatedAtUtc = DateTime.UtcNow;
 
+        var quantityDelta = batch.Quantity - previousQuantity;
+
+        if (quantityDelta != 0)
+        {
+            dbContext.StockMovements.Add(CreateMovement(
+                batch.Id,
+                StockMovementTypes.ManualAdjustment,
+                quantityDelta,
+                GetActorName(),
+                $"Quantity updated from {previousQuantity} to {batch.Quantity} in batch maintenance."));
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Ok(MapBatch(batch, product.Name, product.Supplier.Name));
+    }
+
+    [HttpPost("{id:guid}/adjust-stock")]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.InventoryManager}")]
+    public async Task<ActionResult<BatchResponse>> AdjustStock(
+        Guid id,
+        StockAdjustmentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var unavailable = EnsureDatabaseAvailable();
+
+        if (unavailable is not null)
+        {
+            return unavailable;
+        }
+
+        if (request.Quantity == 0)
+        {
+            return InvalidSelection(nameof(request.Quantity), "Adjustment quantity must be greater than or less than zero.");
+        }
+
+        var batch = await dbContext.Batches
+            .Include(x => x.Product)
+            .ThenInclude(x => x.Supplier)
+            .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (batch is null)
+        {
+            return NotFound();
+        }
+
+        var nextQuantity = batch.Quantity + request.Quantity;
+
+        if (nextQuantity < 0)
+        {
+            return InvalidSelection(nameof(request.Quantity), "Adjustment would reduce stock below zero.");
+        }
+
+        batch.Quantity = nextQuantity;
+        batch.UpdatedAtUtc = DateTime.UtcNow;
+
+        dbContext.StockMovements.Add(CreateMovement(
+            batch.Id,
+            StockMovementTypes.ManualAdjustment,
+            request.Quantity,
+            GetActorName(),
+            NormalizeNotes(request.Notes)));
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return Ok(MapBatch(batch, batch.Product.Name, batch.Product.Supplier.Name));
+    }
+
+    [HttpPost("{id:guid}/discard")]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.InventoryManager}")]
+    public async Task<ActionResult<BatchResponse>> Discard(
+        Guid id,
+        StockDiscardRequest request,
+        CancellationToken cancellationToken)
+    {
+        var unavailable = EnsureDatabaseAvailable();
+
+        if (unavailable is not null)
+        {
+            return unavailable;
+        }
+
+        var batch = await dbContext.Batches
+            .Include(x => x.Product)
+            .ThenInclude(x => x.Supplier)
+            .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (batch is null)
+        {
+            return NotFound();
+        }
+
+        if (request.Quantity > batch.Quantity)
+        {
+            return InvalidSelection(nameof(request.Quantity), "Discard quantity cannot exceed the current stock.");
+        }
+
+        batch.Quantity -= request.Quantity;
+        batch.UpdatedAtUtc = DateTime.UtcNow;
+
+        dbContext.StockMovements.Add(CreateMovement(
+            batch.Id,
+            StockMovementTypes.Discarded,
+            request.Quantity,
+            GetActorName(),
+            NormalizeNotes(request.Notes)));
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return Ok(MapBatch(batch, batch.Product.Name, batch.Product.Supplier.Name));
     }
 
     [HttpDelete("{id:guid}")]
@@ -223,6 +377,39 @@ public sealed class BatchesController(ExpiryGuardDbContext dbContext, AuthStoreS
             batch.ExpirationDate,
             batch.Quantity,
             batch.UnitCost);
+    }
+
+    private static StockMovement CreateMovement(
+        Guid batchId,
+        string movementType,
+        int quantity,
+        string createdBy,
+        string? notes)
+    {
+        return new StockMovement
+        {
+            Id = Guid.NewGuid(),
+            BatchId = batchId,
+            MovementType = movementType,
+            Quantity = quantity,
+            CreatedAtUtc = DateTime.UtcNow,
+            CreatedBy = createdBy,
+            Notes = notes
+        };
+    }
+
+    private string GetActorName()
+    {
+        return User.FindFirstValue(ClaimTypesProvider.Name)
+            ?? User.FindFirstValue(ClaimTypes.Email)
+            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? "System";
+    }
+
+    private static string? NormalizeNotes(string? value)
+    {
+        var trimmed = value?.Trim();
+        return string.IsNullOrWhiteSpace(trimmed) ? null : trimmed;
     }
 
     private ActionResult InvalidSelection(string key, string message)

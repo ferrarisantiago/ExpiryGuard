@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   ApiError,
   createBatch,
@@ -62,6 +63,7 @@ function formatDate(value: string) {
 }
 
 export function BatchesPage() {
+  const navigate = useNavigate()
   const { token, user } = useAuth()
   const canManage = user?.role === 'Admin' || user?.role === 'InventoryManager'
   const [batches, setBatches] = useState<Batch[]>([])
@@ -369,6 +371,13 @@ export function BatchesPage() {
                     <td data-label="Unit cost">{currencyFormatter.format(batch.unitCost)}</td>
                     <td data-label="Actions">
                       <div className="row-actions">
+                        <button
+                          type="button"
+                          className="button-secondary button-compact"
+                          onClick={() => navigate(`/batches/${batch.id}/history`)}
+                        >
+                          History
+                        </button>
                         {canManage ? (
                           <>
                             <button type="button" className="button-secondary button-compact" onClick={() => handleEdit(batch)}>
@@ -383,9 +392,7 @@ export function BatchesPage() {
                               {deletingBatchId === batch.id ? 'Deleting...' : 'Delete'}
                             </button>
                           </>
-                        ) : (
-                          <span className="muted">View only</span>
-                        )}
+                        ) : null}
                       </div>
                     </td>
                   </tr>

@@ -3,6 +3,9 @@ import type {
   InventoryAlert,
   Batch,
   BatchPayload,
+  StockAdjustmentPayload,
+  StockDiscardPayload,
+  StockMovement,
   Product,
   ProductPayload,
   Supplier,
@@ -143,6 +146,10 @@ export function listBatches(token: string, search = '') {
   return requestJson<Batch[]>(withSearch('/api/batches', search), { token })
 }
 
+export function getBatch(token: string, batchId: string) {
+  return requestJson<Batch>(`/api/batches/${batchId}`, { token })
+}
+
 export function createBatch(token: string, payload: BatchPayload) {
   return requestJson<Batch>('/api/batches', {
     token,
@@ -163,6 +170,26 @@ export function deleteBatch(token: string, batchId: string) {
   return requestVoid(`/api/batches/${batchId}`, {
     token,
     method: 'DELETE',
+  })
+}
+
+export function listBatchMovements(token: string, batchId: string) {
+  return requestJson<StockMovement[]>(`/api/batches/${batchId}/movements`, { token })
+}
+
+export function adjustBatchStock(token: string, batchId: string, payload: StockAdjustmentPayload) {
+  return requestJson<Batch>(`/api/batches/${batchId}/adjust-stock`, {
+    token,
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function discardBatchStock(token: string, batchId: string, payload: StockDiscardPayload) {
+  return requestJson<Batch>(`/api/batches/${batchId}/discard`, {
+    token,
+    method: 'POST',
+    body: payload,
   })
 }
 

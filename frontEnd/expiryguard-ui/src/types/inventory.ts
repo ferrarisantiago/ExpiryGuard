@@ -48,6 +48,18 @@ export type Batch = {
   unitCost: number
 }
 
+export type StockMovementType = 'Received' | 'ManualAdjustment' | 'Discarded' | 'Consumed'
+
+export type StockMovement = {
+  id: string
+  batchId: string
+  movementType: StockMovementType
+  quantity: number
+  createdAt: string
+  createdBy: string
+  notes: string | null
+}
+
 export type BatchPayload = {
   productId: string
   batchNumber: string
@@ -55,6 +67,16 @@ export type BatchPayload = {
   expirationDate: string
   quantity: number
   unitCost: number
+}
+
+export type StockAdjustmentPayload = {
+  quantity: number
+  notes?: string
+}
+
+export type StockDiscardPayload = {
+  quantity: number
+  notes?: string
 }
 
 export type AlertType = 'Normal' | 'Warning' | 'Critical' | 'Expired'

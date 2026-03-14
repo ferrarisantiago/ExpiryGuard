@@ -9,6 +9,7 @@ public sealed class ExpiryGuardDbContext(DbContextOptions<ExpiryGuardDbContext> 
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Batch> Batches => Set<Batch>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -111,6 +112,35 @@ public sealed class ExpiryGuardDbContext(DbContextOptions<ExpiryGuardDbContext> 
         batches.HasOne(x => x.Product)
             .WithMany(x => x.Batches)
             .HasForeignKey(x => x.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        var stockMovements = modelBuilder.Entity<StockMovement>();
+
+        stockMovements.ToTable("StockMovements", tableBuilder =>
+        {
+            tableBuilder.HasCheckConstraint("CK_StockMovements_Quantity_NonZero", "[Quantity] <> 0");
+            tableBuilder.HasCheckConstraint(
+                "CK_StockMovements_MovementType_Allowed",
+                "[MovementType] IN ('Received', 'ManualAdjustment', 'Discarded', 'Consumed')");
+        });
+        stockMovements.HasKey(x => x.Id);
+        stockMovements.HasIndex(x => x.BatchId);
+        stockMovements.HasIndex(x => x.CreatedAtUtc);
+
+        stockMovements.Property(x => x.MovementType)
+            .IsRequired()
+            .HasMaxLength(32);
+
+        stockMovements.Property(x => x.CreatedBy)
+            .IsRequired()
+            .HasMaxLength(128);
+
+        stockMovements.Property(x => x.Notes)
+            .HasMaxLength(500);
+
+        stockMovements.HasOne(x => x.Batch)
+            .WithMany(x => x.StockMovements)
+            .HasForeignKey(x => x.BatchId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

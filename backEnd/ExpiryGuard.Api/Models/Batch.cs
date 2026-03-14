@@ -14,4 +14,6 @@ public sealed class Batch
     public DateTime? DeletedAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
+
+    public ICollection<StockMovement> StockMovements { get; set; } = [];
 }
