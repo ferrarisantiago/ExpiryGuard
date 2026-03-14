@@ -43,6 +43,7 @@ builder.Services.AddScoped<InventorySchemaBootstrapper>();
 builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<AuthBootstrapper>();
 builder.Services.AddScoped<BatchAlertService>();
+builder.Services.AddScoped<DashboardReportService>();
 
 builder.Services.AddCors(options =>
 {
