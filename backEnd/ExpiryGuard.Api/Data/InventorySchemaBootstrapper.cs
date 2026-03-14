@@ -210,6 +210,11 @@ public sealed class InventorySchemaBootstrapper(ExpiryGuardDbContext dbContext)
 
     public async Task EnsureSchemaAsync(CancellationToken cancellationToken = default)
     {
+        if (!dbContext.Database.IsSqlServer())
+        {
+            return;
+        }
+
         foreach (var command in Commands)
         {
             await dbContext.Database.ExecuteSqlRawAsync(command, cancellationToken);
